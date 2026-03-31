@@ -1,9 +1,7 @@
 # SRP-Dyno-Classifier
 
-![Python](https://img.shields.io/badge/Python-3.10-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.14-blue.svg)
 ![Docker](https://img.shields.io/badge/Docker-✓-blue.svg)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.30-FF4B4B.svg)
 
 Проект представляет собой конвейер данных (Data Pipeline) для автоматизированной диагностики нефтедобывающих скважин, оборудованных штанговыми насосами (ГШН). Система предназначена для обработки данных и классификации режимов работы скважины с помощью моделей машинного обучения.
 
