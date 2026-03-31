@@ -1,8 +1,6 @@
 # SRP-Dyno-Classifier
 
-![Static Badge](https://img.shields.io/badge/USPTU)
 ![Python](https://img.shields.io/badge/Python-3.10-blue.svg)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
 ![Docker](https://img.shields.io/badge/Docker-✓-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688.svg)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.30-FF4B4B.svg)
