@@ -1,60 +1,85 @@
 # SRP-Dyno-Classifier
 
-<a target="_blank" href="https://cookiecutter-data-science.drivendata.org/">
-    <img src="https://img.shields.io/badge/CCDS-Project%20template-328F97?logo=cookiecutter" />
-</a>
+![Static Badge](https://img.shields.io/badge/USPTU)
+![Python](https://img.shields.io/badge/Python-3.10-blue.svg)
+![License](https://img.shields.io/badge/License-MIT-green.svg)
+![Docker](https://img.shields.io/badge/Docker-✓-blue.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.30-FF4B4B.svg)
 
 Проект представляет собой конвейер данных (Data Pipeline) для автоматизированной диагностики нефтедобывающих скважин, оборудованных штанговыми насосами (ГШН). Система предназначена для обработки данных и классификации режимов работы скважины с помощью моделей машинного обучения.
 
-## Project Organization
+## Организация проекта
 
 ```
-├── LICENSE            <- Open-source license if one is chosen
-├── Makefile           <- Makefile with convenience commands like `make data` or `make train`
-├── README.md          <- The top-level README for developers using this project.
-├── data
-│   ├── external       <- Data from third party sources.
-│   ├── interim        <- Intermediate data that has been transformed.
-│   ├── processed      <- The final, canonical data sets for modeling.
-│   └── raw            <- The original, immutable data dump.
+├── LICENSE                 <- Лицензия открытого ПО (например, MIT)
+├── Makefile                <- Команды для автоматизации: `make setup`, `make train`, `make docker-up`
+├── README.md               <- Главный README для разработчиков
+├── docker-compose.yml      <- Оркестрация контейнеров: backend, frontend, nginx
+├── .dockerignore           <- Файлы, исключаемые из Docker-образов
+├── .gitignore              <- Файлы, исключаемые из репозитория
+├── .env.example            <- Шаблон переменных окружения (секреты, конфиги)
 │
-├── docs               <- A default mkdocs project; see www.mkdocs.org for details
+├── data/                   <- Данные
+│   ├── external/           <- Данные из сторонних источников
+│   ├── interim/            <- Промежуточные данные после трансформации
+│   ├── processed/          <- Готовые наборы данных для обучения моделей
+│   └── raw/                <- Оригинальные, неизменяемые данные (.db, .px, .mb с вышек)
 │
-├── models             <- Trained and serialized models, model predictions, or model summaries
+├── backend/                <- Backend API (FastAPI)
+│   ├── requirements.txt    <- Зависимости бэкенда
+│   ├── Dockerfile          <- Сборка образа бэкенда
+│   └── app/
+│       ├── __init__.py
+│       └── main.py         <- Точка входа FastAPI, роуты (/predict, /health)
 │
-├── notebooks          <- Jupyter notebooks. Naming convention is a number (for ordering),
-│                         the creator's initials, and a short `-` delimited description, e.g.
-│                         `1.0-jqp-initial-data-exploration`.
+├── frontend/               <- Frontend интерфейс (Streamlit)
+│   ├── requirements.txt    <- Зависимости фронтенда
+│   ├── Dockerfile          <- Сборка образа фронтенда
+│   └── app/
+│       ├── __init__.py
+│       ├── main.py         <- Точка входа Streamlit
+│       └── components/     <- UI-компоненты (графики, таблицы, загрузчик файлов)
 │
-├── pyproject.toml     <- Project configuration file with package metadata for 
-│                         srp_dyno_classifier and configuration for tools like black
+├── models/                 <- Сериализованные модели для продакшена
+│   ├── production/         <- Актуальная версия модели для API
+│   └── archive/            <- Архив старых версий моделей
 │
-├── references         <- Data dictionaries, manuals, and all other explanatory materials.
+├── notebooks/              <- Jupyter-ноутбуки для исследований
+│   └── 1.0-<инициалы>-<описание>.ipynb  <- Например: 1.0-mva-exploratory-analysis
 │
-├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-│   └── figures        <- Generated graphics and figures to be used in reporting
+├── nginx/                  <- Веб-сервер (Reverse Proxy)
+│   ├── Dockerfile          <- Сборка образа nginx
+│   ├── nginx.conf          <- Конфигурация: SSL, rate limiting, проксирование
+│   └── ssl/                <- SSL-сертификаты (Let's Encrypt)
+│       └── .gitkeep
 │
-├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
-│                         generated with `pip freeze > requirements.txt`
+├── docs/                   <- Документация проекта (MkDocs)
 │
-├── setup.cfg          <- Configuration file for flake8
+├── references/             <- Справочные материалы
 │
-└── srp_dyno_classifier   <- Source code for use in this project.
-    │
-    ├── __init__.py             <- Makes srp_dyno_classifier a Python module
-    │
-    ├── config.py               <- Store useful variables and configuration
-    │
-    ├── dataset.py              <- Scripts to download or generate data
-    │
-    ├── features.py             <- Code to create features for modeling
-    │
-    ├── modeling                
-    │   ├── __init__.py 
-    │   ├── predict.py          <- Code to run model inference with trained models          
-    │   └── train.py            <- Code to train models
-    │
-    └── plots.py                <- Code to create visualizations
+├── reports/                <- Отчеты и визуализации
+│   └── figures/            <- Сгенерированные графики для диплома и статей
+│
+├── tests/                  <- Тесты
+│   ├── __init__.py
+│   ├── test_api.py         <- Тесты эндпоинтов FastAPI
+│   ├── test_model.py       <- Тесты ML-модели
+│   └── test_security.py    <- Тесты безопасности
+│
+├── pyproject.toml          <- Конфигурация проекта: метаданные
+├── requirements.txt        <- ОБЩИЕ зависимости для локальной разработки
+│
+└── srp_dyno_classifier/    <- Исходный код основного пакета
+    ├── __init__.py
+    ├── config.py           <- Глобальные настройки и константы
+    ├── dataset.py          <- Загрузчики и генераторы данных
+    ├── features.py         <- Инженерия признаков
+    ├── modeling/           <- Логика моделей
+    │   ├── __init__.py
+    │   ├── predict.py      <- Инференс модели
+    │   └── train.py        <- Обучение модели
+    └── plots.py            <- Функции визуализации
 ```
 
 --------
