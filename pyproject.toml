@@ -24,7 +24,8 @@ src = ["srp_dyno_classifier"]
 include = ["pyproject.toml", "srp_dyno_classifier/**/*.py"]
 
 [tool.ruff.lint]
-extend-select = ["I"]  # Add import sorting
+extend-select = ["ALL"]  # Add import sorting
+ignore = ["TC003"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["srp_dyno_classifier"]
