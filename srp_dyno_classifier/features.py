@@ -11,6 +11,25 @@ from srp_dyno_classifier.config import INTERIM_DATA_DIR, MODELS_DIR, PROCESSED_D
 
 app = typer.Typer()
 
+CLASS_MAPPING = {
+    "Утечки в нагнетательном клапане": "valve_leak_discharge",
+    "Утечки в BМТ в нагнетательном клапане": "valve_leak_discharge",
+    "Утечки во всасывающем клапане": "valve_leak_suction",
+    "Утечки в HМТ во всасывающем клапане": "valve_leak_suction",
+    # Остальные остаются без изменений
+    "Влияние газа": "gas",
+    "Возможен обрыв штанг, либо фонтанирование": "rod_break",
+    "Высокая посадка, либо заедание плунжера в ВМТ": "plunger_jam_vmt",
+    "Выход плунжера из насоса": "plunger_exit",
+    "Заедание плунжера в конце хода": "plunger_jam_end",
+    "Недостаточный приток": "low_inflow",
+    "Низкая посадка, либо заедание плунжера в НМТ": "plunger_jam_nmt",
+    "Норма": "normal",
+    "Отложения парафина": "paraffin",
+    "Поздний спад нагнетательного клапана": "valve_late_drop",
+    "Прихват плунжера": "plunger_stick",
+}
+
 
 @app.command()
 def main(
@@ -71,6 +90,47 @@ def main(
     )
     logger.success(f"Файлы сохранены в {output_path}")
 
+
+@app.command()
+def unite_classes(
+    data_dir: Path = PROCESSED_DATA_DIR,
+    model_dir: Path = MODELS_DIR,
+    overwrite: bool = False,
+) -> None:
+    """Объединение классов клапанов в уже подготовленных метках."""
+    logger.info("Загрузка текущих меток и энкодера...")
+    y_train = joblib.load(data_dir / "y_train.pkl")
+    y_test = joblib.load(data_dir / "y_test.pkl")
+    le_old = joblib.load(model_dir / "label_encoder.pkl")
+
+    y_train_str = le_old.inverse_transform(y_train)
+    y_test_str = le_old.inverse_transform(y_test)
+
+    logger.info("Применение маппинга классов...")
+    y_train_merged_str = [CLASS_MAPPING.get(lbl, lbl) for lbl in y_train_str]
+    y_test_merged_str = [CLASS_MAPPING.get(lbl, lbl) for lbl in y_test_str]
+
+    # Fit на объединении train+test, чтобы избежать ошибки "unseen label"
+    all_merged_labels = sorted(list(set(y_train_merged_str) | set(y_test_merged_str)))
+    le_new = LabelEncoder()
+    le_new.fit(all_merged_labels)
+
+    y_train_merged_num = le_new.transform(y_train_merged_str)
+    y_test_merged_num = le_new.transform(y_test_merged_str)
+
+    logger.info(f"Было классов: {len(le_old.classes_)} -> Стало: {len(le_new.classes_)}")
+    logger.info(f"Новые классы: {le_new.classes_}")
+
+    suffix = "_merged" if not overwrite else ""
+    out_train = data_dir / f"y_train{suffix}.pkl"
+    out_test = data_dir / f"y_test{suffix}.pkl"
+    out_le = model_dir / f"label_encoder{suffix}.pkl"
+
+    joblib.dump(y_train_merged_num, out_train)
+    joblib.dump(y_test_merged_num, out_test)
+    joblib.dump(le_new, out_le)
+
+    logger.success(f"Сохранено:\n  - {out_train.name}\n  - {out_test.name}\n  - {out_le.name}")
 
 if __name__ == "__main__":
     app()
