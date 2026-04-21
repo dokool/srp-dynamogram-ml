@@ -11,6 +11,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+AVAILABLE_MODELS = [
+    {"id": "cnn", "name": "1D-CNN (Глубокое обучение)"},
+    {"id": "svm", "name": "SVM (Классический ML)"},
+    {"id": "ddd", "name": "Залупа"},
+]
+
+@app.get("/api/models")
+async def list_models() -> dict:
+    """Получить список доступных моделей."""
+    return {"models": AVAILABLE_MODELS, "default": "cnn"}
+
 
 def predict_dynamogram(file_bytes: bytes) -> dict:
     # TODO: загрузка модели и предсказание

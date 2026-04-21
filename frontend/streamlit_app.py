@@ -1,3 +1,24 @@
+"""Веб-интерфейс для классификации динамограмм ШГН с использованием ML.
+
+Данный модуль реализует интерактивный веб-интерфейс на базе Streamlit для
+загрузки, визуализации и классификации динамограмм штанговых глубинных насосов (ШГН).
+Пользователь может загружать файлы динамограмм, получать предсказания от
+обученной ML-модели (CNN/SVM) и просматривать результаты анализа.
+
+Основной функционал:
+    - Загрузка файлов динамограмм (CSV)
+    - Визуализация кривой динамограммы (усилие-перемещение)
+    - Отправка данных на API для классификации
+    - Отображение результатов предсказания и вероятностей
+    - Выбор модели для анализа (CNN или SVM)
+
+Модуль является частью дипломной работы на тему:
+«Классификация динамограмм ШГН средствами машинного обучения»
+направление: «Цифровые технологии и защита информации»
+
+Автор: Муратов Владислав
+Год: 2026
+"""
 import hashlib
 
 from loguru import logger
@@ -37,8 +58,12 @@ st.set_page_config(page_title="🛢️ Анализатор динамограм
 st.title("📊 Анализатор динамограмм ГШН")
 st.markdown("*Система классификации режимов работы скважин средствами машинного обучения*")
 
-# Инициализация session_state только если ключей ещё нет
+
 def init_session_state() -> None:
+    """Инициализирует session_state только если ключей ещё нет.
+
+    Это нужно чтобы при ребилде страницы не сбрасывались состояния.
+    """
     defaults = {
         "prediction_id": None,
         "probabilities": None,
@@ -46,6 +71,8 @@ def init_session_state() -> None:
         "raw_loads": None,
         "current_file_hash": None,
         "feedback_sent": False,
+        "available_models": None,
+        "default_model": None,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -53,14 +80,34 @@ def init_session_state() -> None:
 
 init_session_state()
 
+
+def fetch_available_models() -> tuple:
+    """Пытается получить список моделей из бэкенда."""
+    try:
+        resp = requests.get(f"{API_BASE}/models", timeout=5)
+        resp.raise_for_status()
+        data = resp.json()
+        return data.get("models"), data.get("default")
+    except Exception:  # noqa: BLE001
+        logger.error("Could not fetch models from backend")
+        st.error("❌ Нет подключения к серверу.")
+        st.stop()
+
+st.session_state.available_models, st.session_state.default_model  = fetch_available_models()
+
 # Боковая панель
 with st.sidebar:
     st.header("⚙️ Настройки")
+
+    # Динамический список опций для radio
+    model_options = [m["id"] for m in st.session_state.available_models]
+    model_labels = [m["name"] for m in st.session_state.available_models]
+
     model = st.radio(
         "Модель для анализа",
-        options=["cnn", "svm"],
-        format_func=lambda x: "1D-CNN (Глубокое обучение)" if x == "cnn"
-            else "SVM (Классический ML)",
+        options=model_options,
+        format_func=lambda x: model_labels[model_options.index(x)],
+        index=model_options.index(st.session_state.default_model),
         key="model_selector",
     )
 
