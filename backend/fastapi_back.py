@@ -15,9 +15,8 @@ app.add_middleware(
 def predict_dynamogram(file_bytes: bytes) -> dict:
     # TODO: загрузка модели и предсказание
     return {
-        "status": "normal",
-        "confidence": 0.94,
-        "details": "Отклонений не выявлено. Работа в штатном режиме.",
+        "prediction_id": "550e8400-e29b-41d4-a716-446655440000",
+        "probabilities": [0.72, 0.15, 0.04, 0.03, 0.02, 0.01, 0.01, 0.005, 0.003, 0.001, 0.0005, 0.0003, 0.0002]
     }
 
 @app.post("/api/analyze")
