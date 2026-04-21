@@ -31,3 +31,5 @@ ignore = ["TC003", "RUF001", "RUF003"]
 known-first-party = ["srp_dyno_classifier"]
 force-sort-within-sections = true
 
+[tool.fastapi]
+entrypoint = "backend.main:app"
