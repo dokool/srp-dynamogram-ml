@@ -9,7 +9,6 @@ import streamlit as st
 # Константы и конфигурация
 API_BASE = "http://localhost:8000/api"
 TOP_N = 3
-PAGE_NOT_FOUND = 404
 
 CLASS_NAMES = [
     "gas", "low_inflow", "normal", "paraffin", "plunger_exit",
@@ -224,7 +223,7 @@ if st.session_state.prediction_id and st.session_state.analysis_done:
                 st.session_state.feedback_sent = True
 
             except requests.exceptions.HTTPError as e:
-                if e.response.status_code == PAGE_NOT_FOUND:
+                if e.response.status_code == requests.codes.not_found:
                     st.warning("⚠️ Страница не найдена.")
                 else:
                     st.warning(f"⚠️ Ошибка сервера: {e.response.status_code}")
