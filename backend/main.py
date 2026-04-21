@@ -14,7 +14,6 @@ app.add_middleware(
 AVAILABLE_MODELS = [
     {"id": "cnn", "name": "1D-CNN (Глубокое обучение)"},
     {"id": "svm", "name": "SVM (Классический ML)"},
-    {"id": "ddd", "name": "Залупа"},
 ]
 
 @app.get("/api/models")
