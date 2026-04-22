@@ -1,15 +1,40 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from loguru import logger
+from pydantic import BaseModel, Field
+
+from backend.config import ALLOWED_ORIGINS
+from backend.database.base import Base, engine, get_db
+from backend.database.repository import FeedbackRepo, PredictionRepo
+from backend.ml_pipeline import run_inference
+
+# Инициализация таблиц при старте
+Base.metadata.create_all(bind=engine)
+logger.success("PostgreSQL tables created/checked")
 
 app = FastAPI(title="DynamoML API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # TODO указать конкретные
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+class AnalyzeResponse(BaseModel):
+    prediction_id: int
+    probabilities: list[float]
+
+class FeedbackRequest(BaseModel):
+    prediction_id: int
+    like: int = Field(ge=0, le=1, description="1 - верно, 0 - неверно")
+    comment: str | None = Field(default=None, max_length=500)
+
 
 AVAILABLE_MODELS = [
     {"id": "cnn", "name": "1D-CNN (Глубокое обучение)"},
@@ -22,22 +47,16 @@ async def list_models() -> dict:
     return {"models": AVAILABLE_MODELS, "default": "cnn"}
 
 
-def predict_dynamogram(file_bytes: bytes) -> dict:
-    # TODO: загрузка модели и предсказание
-    return {
-        "prediction_id": "550e8400-e29b-41d4-a716-446655440000",
-        "probabilities": [0.72, 0.15, 0.04, 0.03, 0.02, 0.01, 0.01, 0.005, 0.003, 0.001, 0.0005, 0.0003, 0.0002]
-    }
-
-@app.post("/api/analyze")
-async def analyze(file: UploadFile = File(...)):
+@app.post("/api/analyze", response_model=AnalyzeResponse)
+async def analyze(file: UploadFile = File(...), model: str = Form("cnn"), db = Depends(get_db)):
     content = await file.read()
     if len(content) == 0:
         raise HTTPException(400, "Пустой файл")
 
-    result = predict_dynamogram(content)
-    # TODO: сохранить result в PostgreSQL
-    return result
+    result = run_inference(model, content)
+    result = result[0].tolist()
+    pred = PredictionRepo.create(db, model, result)
+    return AnalyzeResponse(prediction_id=pred.id, probabilities=result)
 
 @app.get("/health")
 def health():
