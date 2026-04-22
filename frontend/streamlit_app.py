@@ -93,7 +93,8 @@ def fetch_available_models() -> tuple:
         st.error("❌ Нет подключения к серверу.")
         st.stop()
 
-st.session_state.available_models, st.session_state.default_model  = fetch_available_models()
+if st.session_state.available_models is None:
+    st.session_state.available_models, st.session_state.default_model = fetch_available_models()
 
 # Боковая панель
 with st.sidebar:
