@@ -257,7 +257,7 @@ if st.session_state.prediction_id and st.session_state.analysis_done:
         if submitted:
             try:
                 feedback = {
-                    "prediction_id": str(st.session_state.prediction_id),
+                    "prediction_id": int(st.session_state.prediction_id),
                     "like": 1 if rating == "like" else 0,
                     "comment": comment.strip() if comment else None,
                 }

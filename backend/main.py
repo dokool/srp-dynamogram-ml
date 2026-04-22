@@ -58,6 +58,15 @@ async def analyze(file: UploadFile = File(...), model: str = Form("cnn"), db = D
     pred = PredictionRepo.create(db, model, result)
     return AnalyzeResponse(prediction_id=pred.id, probabilities=result)
 
+@app.post("/api/feedback")
+async def submit_feedback(data: FeedbackRequest, db = Depends(get_db)):
+    if not PredictionRepo.exists(db, data.prediction_id):
+        raise HTTPException(404, "Prediction ID not found")
+    if FeedbackRepo.exists(db, data.prediction_id):
+        FeedbackRepo.delete(db, data.prediction_id)
+    FeedbackRepo.create(db, data.prediction_id, data.like, data.comment)
+    return {"status": "ok"}
+
 @app.get("/health")
 def health():
     return {"status": "ok"}

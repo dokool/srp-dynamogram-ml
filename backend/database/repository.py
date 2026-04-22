@@ -32,3 +32,16 @@ class FeedbackRepo:
     @staticmethod
     def count(db: Session) -> int:
         return db.query(Feedback).count()
+
+    @staticmethod
+    def exists(db: Session, pred_id: int) -> bool:
+        return db.query(Feedback.id).filter(Feedback.prediction_id == pred_id).first() is not None
+
+    @staticmethod
+    def delete(db: Session, prediction_id: int) -> bool:
+        fb = db.query(Feedback).filter(Feedback.prediction_id == prediction_id).first()
+        if fb:
+            db.delete(fb)
+            db.commit()
+            return True
+        return False
