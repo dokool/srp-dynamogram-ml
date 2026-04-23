@@ -1,0 +1,22 @@
+{$CADDY_DOMAIN:localhost} {
+    # Если CADDY_DOMAIN=localhost: используем самоподписанный сертификат
+    # Если CADDY_DOMAIN=domen.ru: Let's Encrypt
+    tls {$CADDY_TLS:internal}
+
+    # Заголовки безопасности
+    header {
+        X-Content-Type-Options nosniff # Защита от MIME sniffing атак
+        X-Frame-Options SAMEORIGIN # Защита от Clickjacking
+        Referrer-Policy strict-origin-when-cross-origin 
+        Strict-Transport-Security max-age=31536000; includeSubDomains # HSTS-заголовок
+        Permissions-Policy camera=(), microphone=(), geolocation=() # Запрещает доступ к устройствам
+        -Server # удалить заголовок Server из ответа
+    }
+
+    # Маршрутизация
+    # API FastAPI (включает /api/models, /api/analyze, /api/feedback, /health)
+    reverse_proxy /api/* api:8000
+
+    # Streamlit Web UI
+    reverse_proxy /* streamlit:8501
+}
