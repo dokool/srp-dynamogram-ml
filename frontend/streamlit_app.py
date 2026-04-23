@@ -20,6 +20,7 @@
 Год: 2026
 """
 import hashlib
+import os
 
 from loguru import logger
 import pandas as pd
@@ -28,7 +29,7 @@ import requests
 import streamlit as st
 
 # Константы и конфигурация
-API_BASE = "http://localhost:8000/api"
+API_BASE = os.getenv("API_BASE", "http://localhost:8000/api")
 TOP_N = 3
 
 CLASS_NAMES = [
@@ -88,8 +89,8 @@ def fetch_available_models() -> tuple:
         resp.raise_for_status()
         data = resp.json()
         return data.get("models"), data.get("default")
-    except Exception:  # noqa: BLE001
-        logger.error("Could not fetch models from backend")
+    except Exception as e:  # noqa: BLE001
+        logger.error(f"Could not fetch models from backend {API_BASE}. {e}")
         st.error("❌ Нет подключения к серверу.")
         st.stop()
 

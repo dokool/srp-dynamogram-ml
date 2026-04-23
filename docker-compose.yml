@@ -22,7 +22,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: srp_api
+    container_name: srp_backend
     ports:
       - "8000:8000"
     depends_on:
@@ -30,7 +30,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-dynamoml_db}
-      ALLOWED_ORIGINS: "https://localhost"
+      ALLOWED_ORIGINS: "*"
     networks:
       - srp_network
   
@@ -38,7 +38,7 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: srp_streamlit
+    container_name: srp_frontend
     restart: unless-stopped
     environment:
       # Streamlit общается с API напрямую через Docker-сеть
@@ -47,9 +47,28 @@ services:
       - backend
     networks:
       - srp_network
+  
+  caddy:
+    image: caddy:2-alpine
+    container_name: srp_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - srp_network
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
 
 networks:
   srp_network:

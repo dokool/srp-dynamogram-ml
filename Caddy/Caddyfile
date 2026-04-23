@@ -15,8 +15,8 @@
 
     # Маршрутизация
     # API FastAPI (включает /api/models, /api/analyze, /api/feedback, /health)
-    reverse_proxy /api/* api:8000
+    reverse_proxy /api/* backend:8000
 
     # Streamlit Web UI
-    reverse_proxy /* streamlit:8501
+    reverse_proxy /* frontend:8501
 }
