@@ -18,7 +18,7 @@ services:
     networks:
       - srp_network
 
-  app:
+  backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -31,6 +31,20 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-dynamoml_db}
       ALLOWED_ORIGINS: "https://localhost"
+    networks:
+      - srp_network
+  
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: srp_streamlit
+    restart: unless-stopped
+    environment:
+      # Streamlit общается с API напрямую через Docker-сеть
+      API_BASE: http://backend:8000/api
+    depends_on:
+      - backend
     networks:
       - srp_network
 
