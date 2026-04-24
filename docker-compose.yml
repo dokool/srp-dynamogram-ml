@@ -41,8 +41,8 @@ services:
     container_name: srp_frontend
     restart: unless-stopped
     environment:
-      # Streamlit общается с API напрямую через Docker-сеть
-      API_BASE: http://backend:8000/api
+      # Streamlit общается с API через Caddy
+      API_BASE: http://${CADDY_DOMAIN:-localhost}/api
     depends_on:
       - backend
     networks:
