@@ -30,7 +30,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-dynamoml_db}
-      ALLOWED_ORIGINS: "*"
+      ALLOWED_ORIGINS: "https://${CADDY_DOMAIN:-localhost}"
     networks:
       - srp_network
   
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
     environment:
       # Streamlit общается с API через Caddy
-      API_BASE: http://${CADDY_DOMAIN:-localhost}/api
+      API_BASE: https://${CADDY_DOMAIN:-localhost}/api
     depends_on:
       - backend
     networks:
