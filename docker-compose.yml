@@ -6,8 +6,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-dynamoml_db}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-    ports:
-      - "5432:5432"
+    # ports:
+    #   - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/18/data
     healthcheck:
@@ -23,8 +23,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: srp_backend
-    ports:
-      - "8000:8000"
+    # ports:
+    #   - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
