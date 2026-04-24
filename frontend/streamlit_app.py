@@ -32,6 +32,7 @@ import streamlit as st
 API_BASE = os.getenv("API_BASE", "http://localhost:8000/api")
 TOP_N = 3
 
+# написал вручную, взял из label_encoder_merged.pkl
 CLASS_NAMES = [
     "gas", "low_inflow", "normal", "paraffin", "plunger_exit",
     "plunger_jam_end", "plunger_jam_nmt", "plunger_jam_vmt",
@@ -94,6 +95,7 @@ def fetch_available_models() -> tuple:
         st.error("❌ Нет подключения к серверу.")
         st.stop()
 
+# чтобы не спамит GET запросами к API
 if st.session_state.available_models is None:
     st.session_state.available_models, st.session_state.default_model = fetch_available_models()
 
@@ -116,7 +118,7 @@ with st.sidebar:
 # Загрузка и предпросмотр данных
 uploaded = st.file_uploader(
     "📁 Загрузите CSV с нагрузками",
-    type=["csv"],
+    type=["csv"], # TODO: возможно лучше вынести в константу
     help="Один столбец/строка, числовые значения (float)",
     key="file_uploader",
 )
@@ -141,7 +143,7 @@ if uploaded is not None:
             sample.columns = ["load"]
             sample["load"] = pd.to_numeric(sample["load"], errors="coerce").dropna()
 
-            # Обновляем состояние для НОВОГО файла
+            # Обновляем состояние для нового файла
             st.session_state.raw_loads = sample["load"].to_numpy()
             st.session_state.analysis_done = False
             st.session_state.prediction_id = None
