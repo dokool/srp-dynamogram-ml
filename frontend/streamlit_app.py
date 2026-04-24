@@ -55,7 +55,7 @@ CLASS_DISPLAY = {
 }
 
 # Инициализация страницы
-st.set_page_config(page_title="🛢️ Анализатор динамограмм ГШН", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Анализатор динамограмм ГШН", page_icon="📊", layout="wide")
 st.title("📊 Анализатор динамограмм ГШН")
 st.markdown("*Система классификации режимов работы скважин средствами машинного обучения*")
 
